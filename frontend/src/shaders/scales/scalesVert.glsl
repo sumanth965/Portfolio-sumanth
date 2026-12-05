@@ -35,7 +35,7 @@ void main() {
     
     localPos.z -= hoverEffect * 0.3; // Depress the scale (doubled for visibility)
     
-    if (hoverEffect > 0.01) {
+    if (hoverEffect > 0.01 && dist > 0.0001) {
         vec3 tiltAxis = normalize(vec3(-distVec.y, distVec.x, 0.0));
         localPos += cross(tiltAxis, localPos) * (hoverEffect * 0.1); // Tilt the scale
     }
@@ -45,7 +45,7 @@ void main() {
     vec3 localNormal = rotationZ(rotAngle) * normal;
     // Add breathing tilt to normal
     localNormal.z += breathWave * 0.3;
-    if (hoverEffect > 0.01) {
+    if (hoverEffect > 0.01 && dist > 0.0001) {
         vec3 tiltAxis = normalize(vec3(-distVec.y, distVec.x, 0.0));
         localNormal += cross(tiltAxis, localNormal) * (hoverEffect * 0.1);
     }

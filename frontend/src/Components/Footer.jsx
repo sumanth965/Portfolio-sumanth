@@ -1,7 +1,7 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { FaGithub, FaLinkedin, FaXTwitter, FaEnvelope, FaLocationDot, FaRocket, FaArrowUp } from 'react-icons/fa6';
-import { Sparkles, Globe, Cpu, Zap, Code } from 'lucide-react';
+import { Sparkles, Zap, Code } from 'lucide-react';
 
 const socials = [
     { label: 'GitHub', href: 'https://github.com/sumanth965', icon: <FaGithub />, color: '#ffffff' },
@@ -13,6 +13,7 @@ const socials = [
 const NAVIGATION_LINKS = [
     { name: 'Home', href: '#home' },
     { name: 'About', href: '#about' },
+    { name: 'Skills', href: '#skills' },
     { name: 'Projects', href: '#projects' },
     { name: 'Contact', href: '#contact' },
 ];
@@ -24,12 +25,8 @@ const RECENT_PROJECTS = [
     { name: 'Excel Analytics', href: '#projects' },
 ];
 
-export default function Footer({ theme }) {
+export default function Footer({ theme = 'dark' }) {
     const isDark = theme === 'dark';
-
-    const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
 
     return (
         <footer id="footer" className={`relative pt-24 pb-12 overflow-hidden ${isDark ? 'bg-[#060d1a]' : 'bg-slate-900'} text-slate-400`}>
@@ -99,11 +96,12 @@ export default function Footer({ theme }) {
                             <h4 className={`text-xs font-black uppercase tracking-[0.2em] mb-8 ${isDark ? 'text-white' : 'text-slate-900'}`}>Network Gateway</h4>
                             <div className="flex gap-3">
                                 {socials.map((social) => (
-                                    <motion.a
+                                    <Motion.a
                                         key={social.label}
                                         href={social.href}
-                                        target="_blank"
-                                        rel="noreferrer"
+                                        aria-label={social.label}
+                                        target={social.href.startsWith('http') ? '_blank' : undefined}
+                                        rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                                         whileHover={{ y: -5, scale: 1.1 }}
                                         className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${isDark ? 'bg-white/5 border border-white/10 hover:border-cyan-500/50 hover:bg-cyan-500/10' : 'bg-white border border-slate-200 hover:border-cyan-500 hover:shadow-lg'}`}
                                         style={{ color: isDark ? '#94a3b8' : '#475569' }}
@@ -111,7 +109,7 @@ export default function Footer({ theme }) {
                                         onMouseLeave={(e) => { if (!isDark) e.currentTarget.style.color = '#475569' }}
                                     >
                                         {React.cloneElement(social.icon, { size: 18 })}
-                                    </motion.a>
+                                    </Motion.a>
                                 ))}
                             </div>
                         </div>
@@ -134,7 +132,7 @@ export default function Footer({ theme }) {
                         </p>
                         <div className="flex items-center gap-4 justify-center md:justify-start opacity-50">
                             <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-tighter">
-                                <Code size={12} /> React v19
+                                <Code size={12} /> React 18
                             </div>
                             <div className="w-1 h-1 rounded-full bg-slate-500" />
                             <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-tighter">
@@ -143,15 +141,15 @@ export default function Footer({ theme }) {
                         </div>
                     </div>
 
-                    <button
-                        onClick={scrollToTop}
-                        className={`group flex items-center gap-3 px-6 py-3 rounded-full border transition-all ${isDark ? 'bg-white/5 border-white/10 hover:border-cyan-500 hover:bg-cyan-500/10' : 'bg-white border-slate-200 hover:border-cyan-500 shadow-sm hover:shadow-md'}`}
+                    <a
+                        href="#home"
+                        className={`no-underline group flex items-center gap-3 px-6 py-3 rounded-full border transition-all ${isDark ? 'bg-white/5 border-white/10 hover:border-cyan-500 hover:bg-cyan-500/10' : 'bg-white border-slate-200 hover:border-cyan-500 shadow-sm hover:shadow-md'}`}
                     >
                         <span className="text-[10px] font-black uppercase tracking-[0.2em] transition-all group-hover:text-cyan-500">Back to Top</span>
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${isDark ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-800'} group-hover:bg-cyan-500 group-hover:text-white`}>
                             <FaArrowUp size={12} className="group-hover:-translate-y-1 transition-transform" />
                         </div>
-                    </button>
+                    </a>
                 </div>
 
             </div>

@@ -8,7 +8,6 @@ import Projects from './Pages/Projects'
 import Contact from './Pages/Contact'
 import Footer from './Components/Footer'
 import ProceduralScaleFluidBackground from './Components/ProceduralScaleFluidBackground'
-import './index.css'
 
 export default function App() {
   useEffect(() => {
@@ -58,13 +57,13 @@ export default function App() {
   return (
     <div className="relative min-h-screen bg-[#060d1a]/20 text-slate-100">
       <ProceduralScaleFluidBackground />
-      <Navbar theme="dark" />
+      <Navbar />
       <main>
-        <Home theme="dark" />
-        <About theme="dark" />
-        <Skills theme="dark" />
-        <Projects theme="dark" />
-        <Contact theme="dark" />
+        <Home />
+        <About />
+        <Skills />
+        <Projects />
+        <Contact />
       </main>
       <Footer theme="dark" />
     </div>

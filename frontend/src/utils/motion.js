@@ -1,4 +1,4 @@
-export const sectionViewport = { once: true, amount: 0.2 }
+export const sectionViewport = { once: true, amount: 'some' }
 
 export const sectionFadeUp = {
   initial: { opacity: 0, y: 50 },

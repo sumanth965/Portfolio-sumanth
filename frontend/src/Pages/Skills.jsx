@@ -96,7 +96,7 @@ const skills = [
         years: 2, projects: 7, desc: 'Routing, custom middleware, session management, and authentication integration for web applications.',
         tags: ['Routing', 'Middleware', 'JWT Auth', 'REST Routes'],
         icon: (
-            <svg width="34" height="22" viewBox="0 0 128 82"><path fill="#e2e8f0" d="M126.67 98.44c-4.56 1.16-7.38.05-9.91-3.75-5.68-8.51-11.95-16.63-18-24.9-.78-1.07-1.59-2.12-2.6-3.45-6.23 8.51-12.34 16.63-18.33 24.85-2.61 3.58-5.23 5-9.73 3.57l26.38-35.81L69.67 33.32c4.43-1.05 7.21-.38 9.87 3.5 5.77 8.23 12 16.1 18.38 24.05L116.25 33c4.55-1.13 7.36-.4 9.8 3.6L100.67 68.79zM1.33 61.74c.72-3.51 1.28-7.08 2.19-10.54C9.56 32.55 27.37 22.01 47.3 26.72c15.05 3.51 24.39 16.94 24.1 34.02H9.38c-.15 16.99 11.11 27.2 28 24.89 6.52-.9 11.85-4.08 15.23-10.06 1.71-3.01 3.97-4.38 7.43-3.71-1.06 5.92-4.48 10.24-8.94 13.68-10.43 8.01-26.84 8.15-37.56.6C6.53 80.24 2.81 71.74 1.48 62.54c-.06-.45-.24-.88-.36-1.32zm8.23-5.11h46.88c-.33-13.34-9.01-22.67-22-22.47-13.81.2-24.01 9.78-24.88 22.47z" /></svg>
+            <svg width="34" height="22" viewBox="0 20 128 85"><path fill="#e2e8f0" d="M126.67 98.44c-4.56 1.16-7.38.05-9.91-3.75-5.68-8.51-11.95-16.63-18-24.9-.78-1.07-1.59-2.12-2.6-3.45-6.23 8.51-12.34 16.63-18.33 24.85-2.61 3.58-5.23 5-9.73 3.57l26.38-35.81L69.67 33.32c4.43-1.05 7.21-.38 9.87 3.5 5.77 8.23 12 16.1 18.38 24.05L116.25 33c4.55-1.13 7.36-.4 9.8 3.6L100.67 68.79zM1.33 61.74c.72-3.51 1.28-7.08 2.19-10.54C9.56 32.55 27.37 22.01 47.3 26.72c15.05 3.51 24.39 16.94 24.1 34.02H9.38c-.15 16.99 11.11 27.2 28 24.89 6.52-.9 11.85-4.08 15.23-10.06 1.71-3.01 3.97-4.38 7.43-3.71-1.06 5.92-4.48 10.24-8.94 13.68-10.43 8.01-26.84 8.15-37.56.6C6.53 80.24 2.81 71.74 1.48 62.54c-.06-.45-.24-.88-.36-1.32zm8.23-5.11h46.88c-.33-13.34-9.01-22.67-22-22.47-13.81.2-24.01 9.78-24.88 22.47z" /></svg>
         ),
     },
     {
@@ -267,53 +267,81 @@ function RadarChart({ skills: skillList }) {
 function TiltCard({ children, style, className, onMouseEnter, onMouseLeave, onClick, variants }) {
     const ref = useRef(null)
     const animRef = useRef(null)
-    const state = useRef({ rx: 0, ry: 0, gx: 50, gy: 50, scale: 1 })
+    const state = useRef({ rx: 0, ry: 0, gx: 50, gy: 50, scale: 1, trx: 0, try: 0, tgx: 50, tgy: 50, tscale: 1, active: false })
 
     const lerp = (a, b, t) => a + (b - a) * t
 
     const animate = useCallback(function animateFrame() {
         const s = state.current
-        if (!ref.current) return
-        ref.current.style.transform =
+        const el = ref.current
+        if (!el) {
+            animRef.current = null
+            return
+        }
+        s.rx = lerp(s.rx, s.trx, 0.14)
+        s.ry = lerp(s.ry, s.try, 0.14)
+        s.gx = lerp(s.gx, s.tgx, 0.14)
+        s.gy = lerp(s.gy, s.tgy, 0.14)
+        s.scale = lerp(s.scale, s.tscale, 0.14)
+
+        el.style.transform =
             `perspective(800px) rotateX(${s.rx}deg) rotateY(${s.ry}deg) scale(${s.scale})`
-        ref.current.style.setProperty('--gx', `${s.gx}%`)
-        ref.current.style.setProperty('--gy', `${s.gy}%`)
+        el.style.setProperty('--gx', `${s.gx}%`)
+        el.style.setProperty('--gy', `${s.gy}%`)
+
+        const settled =
+            !s.active &&
+            Math.abs(s.rx) < 0.02 &&
+            Math.abs(s.ry) < 0.02 &&
+            Math.abs(s.scale - 1) < 0.002
+
+        if (settled) {
+            el.style.transform = ''
+            animRef.current = null
+            return
+        }
         animRef.current = requestAnimationFrame(animateFrame)
     }, [])
 
     const handleMove = useCallback((e) => {
+        if (!ref.current) return
         const rect = ref.current.getBoundingClientRect()
+        if (!rect.width || !rect.height) return
         const x = (e.clientX - rect.left) / rect.width
         const y = (e.clientY - rect.top) / rect.height
-        state.current.ry = lerp(state.current.ry, (x - 0.5) * 18, 0.12)
-        state.current.rx = lerp(state.current.rx, -(y - 0.5) * 18, 0.12)
-        state.current.gx = lerp(state.current.gx, x * 100, 0.12)
-        state.current.gy = lerp(state.current.gy, y * 100, 0.12)
+        state.current.try = (x - 0.5) * 18
+        state.current.trx = -(y - 0.5) * 18
+        state.current.tgx = x * 100
+        state.current.tgy = y * 100
     }, [])
 
     const handleEnter = useCallback(() => {
-        state.current.scale = 1.04
-        animRef.current = requestAnimationFrame(animate)
+        state.current.active = true
+        state.current.tscale = 1.04
+        if (!animRef.current) {
+            animRef.current = requestAnimationFrame(animate)
+        }
         onMouseEnter?.()
     }, [animate, onMouseEnter])
 
     const handleLeave = useCallback(() => {
-        state.current.scale = 1
-        state.current.rx = 0
-        state.current.ry = 0
-        state.current.gx = 50
-        state.current.gy = 50
+        state.current.active = false
+        state.current.tscale = 1
+        state.current.trx = 0
+        state.current.try = 0
+        state.current.tgx = 50
+        state.current.tgy = 50
         onMouseLeave?.()
     }, [onMouseLeave])
 
-    useEffect(() => () => cancelAnimationFrame(animRef.current), [])
+    useEffect(() => () => {
+        if (animRef.current) cancelAnimationFrame(animRef.current)
+    }, [])
 
     return (
         <Motion.div
             ref={ref}
             variants={variants}
-            whileHover={{ scale: 1.04 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className={className}
             style={{ ...style, willChange: 'transform', cursor: 'pointer' }}
             onMouseMove={handleMove}
@@ -337,7 +365,7 @@ function DetailPanel({ skill, onClose }) {
 
     return (
         <div style={{
-            position: 'fixed', inset: 0, zIndex: 100,
+            position: 'fixed', inset: 0, zIndex: 1100,
             display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end',
             padding: '0',
             background: 'rgba(0,0,0,0.5)',
@@ -483,6 +511,15 @@ export default function Skills() {
     const [selected, setSelected] = useState(null)
     const [sortBy, setSortBy] = useState('proficiency') // 'proficiency' | 'name' | 'years'
 
+    useEffect(() => {
+        if (!selected) return
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') setSelected(null)
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [selected])
+
     const filtered = skills
         .filter(sk =>
             (activeCategory === 'All' || sk.category === activeCategory) &&
@@ -491,9 +528,6 @@ export default function Skills() {
         .sort((a, b) => sortBy === 'name' ? a.label.localeCompare(b.label)
             : sortBy === 'years' ? b.years - a.years
                 : b.proficiency - a.proficiency)
-
-    const avgProf = Math.round(skills.reduce((s, sk) => s + sk.proficiency, 0) / skills.length)
-    const topSkill = [...skills].sort((a, b) => b.proficiency - a.proficiency)[0]
 
     return (
         <>
@@ -617,7 +651,7 @@ export default function Skills() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                             <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] animate-pulse" />
                             <span style={{ fontSize: 11, fontWeight: 800, color: '#22d3ee', letterSpacing: '.2em', fontFamily: 'monospace' }}>
-                                01 // SKILLS & EXPERTISE
+                                02 // SKILLS & EXPERTISE
                             </span>
                         </div>
                         <h2 style={{ fontSize: 'clamp(2rem,4vw,3rem)', fontWeight: 900, color: '#f1f5f9', margin: 0, lineHeight: 1.1, fontFamily: 'monospace' }}>
@@ -631,26 +665,6 @@ export default function Skills() {
                         </p> */}
                     </Motion.div>
 
-                    {/* ── STATS STRIP ── */}
-                    {/* <div style={{
-                        display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))',
-                        gap: 12, marginBottom: '2rem',
-                        animation: 'fade-up .7s ease .1s both',
-                    }}>
-                        {[
-                            { label: 'Technologies', value: `${skills.length}+`, color: '#3b9eff' },
-                            { label: 'Avg Proficiency', value: `${avgProf}%`, color: '#a855f7' },
-                            { label: 'Top Skill', value: topSkill.label, color: '#13aa52' },
-                            { label: 'Years Coding', value: '5+', color: '#f7df1e' },
-                        ].map(stat => (
-                            <div key={stat.label} className="sk-card" style={{ borderRadius: 16, padding: '14px 18px' }}>
-                                <div style={{ fontSize: '1.4rem', fontWeight: 900, color: stat.color, fontFamily: 'monospace' }}>{stat.value}</div>
-                                <div style={{ fontSize: 10, color: '#475569', fontWeight: 700, letterSpacing: '.12em', marginTop: 2 }}>{stat.label.toUpperCase()}</div>
-                            </div>
-                        ))}
-                    </div> */}
-
-                    {/* ── CONTROLS ── */}
                     {/* ── CONTROLS ── */}
                     <Motion.div 
                         initial={{ opacity: 0, y: 30 }}
@@ -674,8 +688,8 @@ export default function Skills() {
                                     { id: 'list', icon: '☰' },
                                     { id: 'radar', icon: '◎' },
                                 ].map(v => (
-                                    <button key={v.id} className={`view-btn ${view === v.id ? 'active' : ''}`}
-                                        onClick={() => setView(v.id)} title={v.id}>
+                                    <button key={v.id} type="button" className={`view-btn ${view === v.id ? 'active' : ''}`}
+                                        onClick={() => setView(v.id)} title={v.id} aria-label={`${v.id} view`}>
                                         {v.icon}
                                     </button>
                                 ))}
@@ -719,16 +733,17 @@ export default function Skills() {
                     {/* ── GRID VIEW ── */}
                     {view === 'grid' && (
                         <Motion.div
+                            key={`grid-${activeCategory}-${query}`}
                             variants={staggerContainer(0.08)}
                             initial="initial"
                             whileInView="whileInView"
-                            viewport={{ once: true, amount: 0.15 }}
+                            viewport={{ once: true, amount: 'some' }}
                             style={{
                                 display: 'grid',
                                 gridTemplateColumns: 'repeat(auto-fill,minmax(160px,1fr))',
                                 gap: 14,
                             }}>
-                            {filtered.map((sk, i) => (
+                            {filtered.map((sk) => (
                                 <TiltCard
                                     key={sk.label}
                                     className="sk-card"
@@ -797,12 +812,13 @@ export default function Skills() {
                     {/* ── LIST VIEW ── */}
                     {view === 'list' && (
                         <Motion.div
+                            key={`list-${activeCategory}-${query}`}
                             variants={staggerContainer(0.07)}
                             initial="initial"
                             whileInView="whileInView"
-                            viewport={{ once: true, amount: 0.15 }}
+                            viewport={{ once: true, amount: 'some' }}
                             style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            {filtered.map((sk, i) => (
+                            {filtered.map((sk) => (
                                 <Motion.div
                                     key={sk.label}
                                     variants={staggerItem}
@@ -821,8 +837,8 @@ export default function Skills() {
                                         e.currentTarget.style.background = `${sk.color}08`
                                     }}
                                     onMouseLeave={e => {
-                                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'
-                                        e.currentTarget.style.background = 'rgba(255,255,255,0.03)'
+                                        e.currentTarget.style.borderColor = ''
+                                        e.currentTarget.style.background = ''
                                     }}
                                 >
                                     <div style={{
@@ -863,11 +879,13 @@ export default function Skills() {
                     )}
 
                     {/* ── RADAR VIEW ── */}
-                    {view === 'radar' && (
+                    {view === 'radar' && filtered.length > 0 && (
                         <Motion.div
-                            variants={staggerItem}
+                            initial={{ opacity: 0, y: 24 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                             style={{
-                                display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem',
+                                display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '2rem',
                                 alignItems: 'start',
                             }}>
                             <div className="sk-card" style={{ borderRadius: 24, padding: '2rem' }}>
@@ -877,12 +895,13 @@ export default function Skills() {
                                 <RadarChart skills={filtered.slice(0, 8)} />
                             </div>
                             <Motion.div
+                                key={`radar-${activeCategory}-${query}`}
                                 variants={staggerContainer(0.06)}
                                 initial="initial"
                                 whileInView="whileInView"
-                                viewport={{ once: true, amount: 0.15 }}
+                                viewport={{ once: true, amount: 'some' }}
                                 style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                {filtered.map((sk, i) => (
+                                {filtered.map((sk) => (
                                     <Motion.div key={sk.label} variants={staggerItem} whileHover={{ scale: 1.03 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} onClick={() => setSelected(sk)}
                                         style={{
                                             display: 'flex', alignItems: 'center', gap: 12,
@@ -893,7 +912,7 @@ export default function Skills() {
                                             cursor: 'pointer', transition: 'all .25s'
                                         }}
                                         onMouseEnter={e => { e.currentTarget.style.background = `${sk.color}08`; e.currentTarget.style.borderColor = `${sk.color}30` }}
-                                        onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.02)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)' }}
+                                        onMouseLeave={e => { e.currentTarget.style.background = 'linear-gradient(155deg, rgba(255,255,255,0.035), rgba(255,255,255,0.008))'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)' }}
                                     >
                                         <div style={{ width: 8, height: 8, borderRadius: '50%', background: sk.color, flexShrink: 0 }} />
                                         <span style={{ color: '#94a3b8', fontSize: 12, fontWeight: 700, fontFamily: 'monospace', minWidth: 100 }}>{sk.label}</span>
@@ -921,15 +940,13 @@ export default function Skills() {
                     )}
 
                     {/* ── MARQUEE ── */}
-                    <div style={{ marginTop: '3rem', overflow: 'hidden', position: 'relative' }}>
-                        <div style={{
-                            position: 'absolute', left: 0, top: 0, bottom: 0, width: 60, zIndex: 1,
-                            background: 'linear-gradient(90deg,#070d1b,transparent)', pointerEvents: 'none'
-                        }} />
-                        <div style={{
-                            position: 'absolute', right: 0, top: 0, bottom: 0, width: 60, zIndex: 1,
-                            background: 'linear-gradient(-90deg,#070d1b,transparent)', pointerEvents: 'none'
-                        }} />
+                    <div style={{
+                        marginTop: '3rem',
+                        overflow: 'hidden',
+                        position: 'relative',
+                        maskImage: 'linear-gradient(90deg, transparent, black 60px, black calc(100% - 60px), transparent)',
+                        WebkitMaskImage: 'linear-gradient(90deg, transparent, black 60px, black calc(100% - 60px), transparent)',
+                    }}>
                         <div className="marquee-track">
                             {[...skills, ...skills].map((sk, i) => (
                                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 24px', opacity: .25 }}>

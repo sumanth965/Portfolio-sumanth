@@ -1,4 +1,4 @@
-const THREE = require('three');
+import * as THREE from 'three';
 const raycaster = new THREE.Raycaster();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
 camera.position.set(0, -3, 12);

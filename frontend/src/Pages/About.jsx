@@ -46,7 +46,7 @@ const EDUCATION_ITEMS = [
   {
     id: 'edu-4',
     type: 'Secondary School',
-    title: 'Gvt. High School Sanoor',
+    title: 'Govt. High School Sanoor',
     subtitle: 'Secondary School Leaving Certificate (SSLC)',
     period: '2018 - 2020',
     grade: '85%',
@@ -126,7 +126,7 @@ const EXPERIENCE_ITEMS = [
   },
 ];
 
-export default function About({ theme }) {
+export default function About() {
   // Store open state for each item (by default, first of each column is open)
   const [expandedIds, setExpandedIds] = useState({
     'edu-1': true,
@@ -277,7 +277,7 @@ export default function About({ theme }) {
           transition={{ duration: 0.6, delay: 0.1 }}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
             gap: 14,
             marginBottom: '3rem',
           }}
@@ -306,7 +306,7 @@ export default function About({ theme }) {
         </Motion.div>
 
         {/* ── DUAL COLUMN TIMELINE GRID ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '2.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '2.5rem' }}>
 
           {/* ── LEFT COLUMN: EDUCATION ── */}
           <div>
@@ -421,7 +421,8 @@ export default function About({ theme }) {
                           {/* Down/Up Arrow Toggle Button */}
                           <button
                             type="button"
-                            aria-label="Toggle details"
+                            aria-label={`Toggle ${item.title} details`}
+                            aria-expanded={isExpanded}
                             style={{
                               width: 32,
                               height: 32,
@@ -599,7 +600,8 @@ export default function About({ theme }) {
                           {/* Down/Up Arrow Toggle Button */}
                           <button
                             type="button"
-                            aria-label="Toggle details"
+                            aria-label={`Toggle ${item.title} details`}
+                            aria-expanded={isExpanded}
                             style={{
                               width: 32,
                               height: 32,

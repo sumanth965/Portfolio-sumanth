@@ -27,6 +27,7 @@ export class FluidSimulation {
         this.geometry = new THREE.PlaneGeometry(2, 2);
         this.mesh = new THREE.Mesh(this.geometry);
         this.scene.add(this.mesh);
+        this.velTexelSize = new THREE.Vector2();
 
         this.initMaterials();
         this.initRenderTargets();
@@ -117,11 +118,13 @@ export class FluidSimulation {
     }
 
     getResolution(resolution) {
-        let aspectRatio = window.innerWidth / window.innerHeight;
+        const width = Math.max(window.innerWidth, 1);
+        const height = Math.max(window.innerHeight, 1);
+        let aspectRatio = width / height;
         if (aspectRatio < 1) aspectRatio = 1.0 / aspectRatio;
         const min = Math.round(resolution);
         const max = Math.round(resolution * aspectRatio);
-        if (window.innerWidth > window.innerHeight) return { width: max, height: min };
+        if (width > height) return { width: max, height: min };
         return { width: min, height: max };
     }
 
@@ -160,7 +163,7 @@ export class FluidSimulation {
     }
 
     splat(x, y, dx, dy, color) {
-        const aspect = window.innerWidth / window.innerHeight;
+        const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
         
         // Velocity splat
         this.materials.splat.uniforms.uTarget.value = this.velocity.read.texture;
@@ -179,8 +182,7 @@ export class FluidSimulation {
     }
 
     step(dt) {
-        const velTexelSize = new THREE.Vector2(1.0 / this.velocity.read.width, 1.0 / this.velocity.read.height);
-        const dyeTexelSize = new THREE.Vector2(1.0 / this.dye.read.width, 1.0 / this.dye.read.height);
+        const velTexelSize = this.velTexelSize.set(1.0 / this.velocity.read.width, 1.0 / this.velocity.read.height);
 
         // Curl
         this.materials.curl.uniforms.uVelocity.value = this.velocity.read.texture;
@@ -246,5 +248,22 @@ export class FluidSimulation {
 
     getTexture() {
         return this.dye.read.texture;
+    }
+
+    dispose() {
+        if (this.dye) {
+            this.dye.read.dispose();
+            this.dye.write.dispose();
+            this.velocity.read.dispose();
+            this.velocity.write.dispose();
+            this.divergence.dispose();
+            this.curl.dispose();
+            this.pressure.read.dispose();
+            this.pressure.write.dispose();
+        }
+        if (this.materials) {
+            Object.values(this.materials).forEach((mat) => mat.dispose());
+        }
+        this.geometry.dispose();
     }
 }

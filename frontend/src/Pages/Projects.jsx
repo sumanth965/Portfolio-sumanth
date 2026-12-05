@@ -1,9 +1,61 @@
-import { useState, useRef, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { motion as Motion } from 'framer-motion'
 import { sectionFadeUp, staggerContainer, staggerItem } from '../utils/motion'
 
 /* ─────────────────── REAL PROJECT DATA + MOCKUPS ─────────────────── */
 const projects = [
+  {
+    name: 'Semaphore 2026',
+    desc: 'Official frontend web experience for Semaphore 2026, the National-Level IT & Cultural Fest organized by the MCA Department at NMAMIT, Nitte.',
+    link: 'https://github.com/sumanth965/SEMAPHORE_FRONTEND_2026',
+    demo: 'https://www.semaphore2k26.in/',
+    category: 'Frontend',
+    accent: '#22d3ee',
+    accentB: '#0284c7',
+    emoji: '🚀',
+    img: 'https://images.unsplash.com/photo-1672872476232-da16b45c9001?auto=format&fit=crop&w=600&q=80',
+    tags: ['Frontend', '3D Web', 'Animations', 'Event Platform'],
+  },
+
+  {
+    name: 'Swar Music Player',
+    desc: 'Web-based music player application featuring audio playback controls, track navigation, and a responsive listening experience.',
+    link: 'https://github.com/sumanth965/music-player',
+    demo: 'https://swar-xdx8.onrender.com/',
+    category: 'Full Stack',
+    accent: '#ec4899',
+    accentB: '#be185d',
+    emoji: '🎵',
+    img: 'https://images.unsplash.com/photo-1612858250233-0f4e4a6081d3?auto=format&fit=crop&w=600&q=80',
+    tags: ['Music Player', 'Audio Playback', 'Web App', 'UI/UX'],
+  },
+
+  {
+    name: 'Emergency SOS & Safety App',
+    desc: 'Personal safety and emergency response application designed to trigger quick SOS alerts and provide rapid access to emergency assistance.',
+    link: 'https://github.com/sumanth965/Emergency-SOS-and-safety-App',
+    demo: '',
+    category: 'Mobile',
+    accent: '#ef4444',
+    accentB: '#b91c1c',
+    emoji: '🚨',
+    img: '',
+    tags: ['SOS Alerts', 'Personal Safety', 'Emergency App', 'Mobile'],
+  },
+
+  {
+    name: 'Interactive Animation Showcase',
+    desc: 'Interactive web animation project exploring smooth motion choreography, visual transitions, and dynamic frontend effects.',
+    link: 'https://github.com/sumanth965/Animation',
+    demo: 'https://animation-chi-mocha.vercel.app/',
+    category: 'Frontend',
+    accent: '#8b5cf6',
+    accentB: '#6d28d9',
+    emoji: '✨',
+    img: '',
+    tags: ['Animations', 'Motion UI', 'Interactive Design', 'Frontend'],
+  },
+
   {
     name: 'AI Hand Rehabilitation System',
     desc: 'AI-powered hand rehabilitation system using computer vision to track hand movements, evaluate exercises, provide feedback, and monitor rehabilitation progress.',
@@ -221,20 +273,50 @@ const ExternalIcon = () => (
   </svg>
 )
 
-/* ─────────────────── PROJECT CARD ─────────────────── */
-function ProjectCard({ project, index, onHover }) {
-  const [hovered, setHovered] = useState(false)
+function ProjectBanner({ project, iconSize = 28, showTitle = true }) {
+  const [imgFailed, setImgFailed] = useState(false)
 
-  const enter = () => { setHovered(true); onHover(index) }
-  const leave = () => { setHovered(false) }
+  if (project.img && !imgFailed) {
+    return (
+      <img
+        src={project.img}
+        alt={project.name}
+        loading="lazy"
+        decoding="async"
+        onError={() => setImgFailed(true)}
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+      />
+    )
+  }
+
+  return (
+    <div style={{
+      width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px',
+      background: `radial-gradient(circle at 30% 25%, ${project.accent}28, ${project.accentB}14 70%)`,
+      color: project.accent, fontFamily: 'monospace',
+    }}>
+      <div style={{ fontSize: iconSize }}>{project.emoji}</div>
+      {showTitle && (
+        <div style={{ fontSize: 10, letterSpacing: '0.08em', textAlign: 'center', color: '#e2e8f0' }}>
+          {project.name}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ─────────────────── PROJECT CARD ─────────────────── */
+function ProjectCard({ project }) {
+  const [hovered, setHovered] = useState(false)
 
   return (
     <Motion.div
       variants={staggerItem}
-      whileHover={{ scale: 1.04 }}
+      whileHover={{ y: -6, scale: 1.02 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      onMouseEnter={enter}
-      onMouseLeave={leave}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       style={{
         width: '100%',
         borderRadius: 24,
@@ -246,8 +328,7 @@ function ProjectCard({ project, index, onHover }) {
         boxShadow: hovered
           ? `0 30px 60px -20px ${project.accent}35, 0 10px 24px -8px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.7)`
           : `0 20px 40px -15px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.2)`,
-        transform: hovered ? 'translateY(-8px) scale(1.01)' : 'translateY(0) scale(1)',
-        transition: 'all 0.35s cubic-bezier(0.34,1.56,0.64,1)',
+        transition: 'border-color 0.3s, box-shadow 0.3s',
         cursor: 'pointer',
         position: 'relative',
       }}
@@ -261,26 +342,7 @@ function ProjectCard({ project, index, onHover }) {
         position: 'relative',
         overflow: 'hidden',
       }}>
-        {project.img ? (
-          <img
-            src={project.img}
-            alt={project.name}
-            loading="lazy"
-            decoding="async"
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-          />
-        ) : project.mockup ? project.mockup(project.accent) : (
-          <div style={{
-            width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
-            alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px',
-            color: project.accent, fontFamily: 'monospace',
-          }}>
-            <div style={{ fontSize: 28 }}>{project.emoji}</div>
-            <div style={{ fontSize: 9, letterSpacing: '0.08em', textAlign: 'center' }}>
-              {project.name}
-            </div>
-          </div>
-        )}
+        <ProjectBanner project={project} />
 
         {/* animated corner glow on hover */}
         <div style={{
@@ -428,9 +490,16 @@ function ProjectCard({ project, index, onHover }) {
 export default function Projects() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [query, setQuery] = useState('')
-  const [activeIdx, setActiveIdx] = useState(0)
   const [selectedProject, setSelectedProject] = useState(null)
-  const scrollRef = useRef(null)
+
+  useEffect(() => {
+    if (!selectedProject) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedProject(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedProject])
 
   const filtered = useMemo(() =>
     projects.filter(p => {
@@ -439,8 +508,6 @@ export default function Projects() {
       return matchCat && hay.includes(query.toLowerCase())
     }),
     [activeCategory, query])
-
-  const scroll = (dir) => scrollRef.current?.scrollBy({ left: dir * 260, behavior: 'smooth' })
 
   const liveCount = projects.filter(p => p.demo).length
 
@@ -479,28 +546,12 @@ export default function Projects() {
           border:1px solid rgba(255,255,255,0.09);
           color:#f8fafc;font-size:12px;
           padding:9px 14px 9px 36px;border-radius:12px;outline:none;
-          width:210px;
+          width:min(100%, 220px);
           box-shadow:inset 0 2px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(0,0,0,0.2);
           transition:border-color .2s, box-shadow .2s;
         }
         .pj-search:focus{border-color:rgba(34,211,238,0.4);box-shadow:inset 0 2px 6px rgba(0,0,0,0.45), 0 0 0 3px rgba(34,211,238,0.12);}
         .pj-search::placeholder{color:#64748b;}
-        .pj-arrow{
-          width:36px;height:36px;border-radius:50%;
-          background:rgba(6,13,26,0.45);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          border:1px solid rgba(255,255,255,0.12);
-          color:#94a3b8;font-size:16px;cursor:pointer;
-          box-shadow:0 8px 16px -8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.25);
-          display:flex;align-items:center;justify-content:center;
-          transition:all .2s;
-        }
-        .pj-arrow:hover{
-          color:#22d3ee;border-color:rgba(34,211,238,0.4);
-          background:linear-gradient(155deg, rgba(34,211,238,0.2), rgba(34,211,238,0.05));
-          box-shadow:0 10px 20px -8px rgba(34,211,238,0.5), inset 0 1px 0 rgba(255,255,255,0.18);
-        }
         .hide-scroll::-webkit-scrollbar{display:none;}
         .hide-scroll{-ms-overflow-style:none;scrollbar-width:none;}
       `}</style>
@@ -535,7 +586,7 @@ export default function Projects() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] animate-pulse" />
                 <span style={{ fontSize: 11, fontWeight: 800, color: '#22d3ee', letterSpacing: '.2em', fontFamily: 'monospace' }}>
-                  02 // FEATURED PROJECTS
+                  03 // FEATURED PROJECTS
                 </span>
               </div>
               <h2 style={{
@@ -631,26 +682,22 @@ export default function Projects() {
           {/* ── CARDS SCROLL ── */}
           {filtered.length > 0 ? (
             <Motion.div
+              key={`${activeCategory}-${query}`}
               variants={staggerContainer(0.1)}
               initial="initial"
               whileInView="whileInView"
-              viewport={{ once: true, amount: 0.15 }}
-              ref={scrollRef}
+              viewport={{ once: true, amount: 'some' }}
               className="hide-scroll"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
                 gap: '24px',
                 paddingBottom: 12,
               }}
             >
-              {filtered.map((p, i) => (
+              {filtered.map((p) => (
                 <div key={p.name} onClick={() => setSelectedProject(p)} style={{ cursor: 'pointer' }}>
-                  <ProjectCard
-                    project={p}
-                    index={i}
-                    onHover={setActiveIdx}
-                  />
+                  <ProjectCard project={p} />
                 </div>
               ))}
             </Motion.div>
@@ -698,12 +745,9 @@ export default function Projects() {
               height: 220, position: 'relative', overflow: 'hidden',
               borderRadius: '24px 24px 0 0',
               borderBottom: `1px solid ${selectedProject.accent}30`,
+              background: `linear-gradient(135deg, ${selectedProject.accent}1a 0%, ${selectedProject.accentB}10 100%)`,
             }}>
-              <img
-                src={selectedProject.img}
-                alt={selectedProject.name}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
+              <ProjectBanner key={selectedProject.name} project={selectedProject} iconSize={44} showTitle={false} />
               <div style={{
                 position: 'absolute', inset: 0,
                 background: `linear-gradient(to top, rgba(15,23,42,0.98) 0%, transparent 60%)`,
@@ -711,6 +755,8 @@ export default function Projects() {
 
               {/* Close Button */}
               <button
+                type="button"
+                aria-label="Close project details"
                 onClick={() => setSelectedProject(null)}
                 style={{
                   position: 'absolute', top: 16, right: 16,

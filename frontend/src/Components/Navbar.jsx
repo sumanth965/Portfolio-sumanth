@@ -1,22 +1,22 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
-import { Menu, X, Home, User, Briefcase, Mail, Sparkles, ChevronRight } from "lucide-react";
+import { motion as Motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
+import { Menu, X, Sparkles, ChevronRight } from "lucide-react";
 
 /**
  * Minimal Cyber Navbar
  * Matches the exact design:
  * - Logo on far left: Icon box + SUMANTH.
- * - Navigation links centered: HOME, SKILLS, PROJECTS, CONTACT
+ * - Navigation links centered: HOME, ABOUT, SKILLS, PROJECTS, CONTACT
  * - Active link pill: Glowing cyan pill
  * - Transparent background showing 3D scale texture
  */
 
 const NAV_LINKS = [
-  { name: "HOME", href: "#home", icon: Home },
-  { name: "ABOUT", href: "#about", icon: User },
-  { name: "SKILLS", href: "#skills", icon: User },
-  { name: "PROJECTS", href: "#projects", icon: Briefcase },
-  { name: "CONTACT", href: "#contact", icon: Mail },
+  { name: "HOME", href: "#home" },
+  { name: "ABOUT", href: "#about" },
+  { name: "SKILLS", href: "#skills" },
+  { name: "PROJECTS", href: "#projects" },
+  { name: "CONTACT", href: "#contact" },
 ];
 
 export default function Navbar() {
@@ -39,16 +39,24 @@ export default function Navbar() {
       cachedSections = NAV_LINKS.map(link => {
         const el = document.querySelector(link.href);
         if (!el) return null;
+        const rect = el.getBoundingClientRect();
+        const top = rect.top + window.scrollY;
         return {
           name: link.name,
-          top: el.offsetTop,
-          bottom: el.offsetTop + el.offsetHeight,
+          top,
+          bottom: top + rect.height,
         };
       }).filter(Boolean);
     };
 
     updateCachedSections();
     window.addEventListener("resize", updateCachedSections, { passive: true });
+    const resizeObserver = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(updateCachedSections)
+      : null;
+    if (resizeObserver) {
+      resizeObserver.observe(document.body);
+    }
 
     const handleScroll = () => {
       if (ticking) return;
@@ -77,6 +85,7 @@ export default function Navbar() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", updateCachedSections);
+      resizeObserver?.disconnect();
     };
   }, []);
 
@@ -87,7 +96,7 @@ export default function Navbar() {
         : "py-5 bg-transparent"
     }`}>
       {/* Top Scroll Progress Line */}
-      <motion.div
+      <Motion.div
         className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-400 via-sky-500 to-purple-500 origin-left z-[1001]"
         style={{ scaleX }}
       />
@@ -127,9 +136,11 @@ export default function Navbar() {
         {/* MOBILE MENU TOGGLE */}
         <div className="md:hidden">
           <button
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
             className="p-2 rounded-xl bg-slate-900/80 border border-white/10 text-white"
             aria-label="Toggle menu"
+            aria-expanded={isOpen}
           >
             {isOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -140,7 +151,7 @@ export default function Navbar() {
       {/* MOBILE DRAWER */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -168,7 +179,7 @@ export default function Navbar() {
                 })}
               </div>
             </div>
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </header>

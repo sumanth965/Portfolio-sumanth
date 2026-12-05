@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion as Motion } from 'framer-motion';
 
 const contactCards = [
@@ -38,10 +38,10 @@ function ContactItem({ icon, label, value, href }) {
       cursor: href ? 'pointer' : 'default',
     }}
       onMouseEnter={(e) => {
-        if (href) e.currentTarget.style.background = 'rgba(15, 23, 42, 0.88)';
+        if (href) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)';
       }}
       onMouseLeave={(e) => {
-        if (href) e.currentTarget.style.background = 'rgba(15, 23, 42, 0.75)';
+        if (href) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
       }}>
       <div style={{
         width: '44px',
@@ -96,6 +96,11 @@ export default function Contact() {
   });
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('');
+  const statusTimeoutRef = useRef(null);
+
+  useEffect(() => () => {
+    if (statusTimeoutRef.current) clearTimeout(statusTimeoutRef.current);
+  }, []);
 
   const handleChange = ({ target: { name, value } }) => {
     setFormData((current) => ({ ...current, [name]: value }));
@@ -118,6 +123,7 @@ export default function Contact() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (statusTimeoutRef.current) clearTimeout(statusTimeoutRef.current);
     if (!validate()) return;
 
     setLoading(true);
@@ -138,7 +144,7 @@ export default function Contact() {
       setStatus('error:Unable to send message. Please try again.');
     } finally {
       setLoading(false);
-      setTimeout(() => setStatus(''), 5000);
+      statusTimeoutRef.current = setTimeout(() => setStatus(''), 5000);
     }
   };
 
@@ -151,8 +157,6 @@ export default function Contact() {
         overflow: 'hidden',
       }}>
         <style>{`
-        @keyframes fade-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-        @keyframes pulse-ring { 0%, 100% { opacity: 0.15; transform: scale(1); } 50% { opacity: 0.3; transform: scale(1.06); } }
         .contact-input, .contact-textarea {
           width: 100%;
           border-radius: 16px;
@@ -191,7 +195,7 @@ export default function Contact() {
         }}>
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
             gap: 'clamp(2rem, 5vw, 3rem)',
             alignItems: 'start',
           }}>
@@ -205,7 +209,7 @@ export default function Contact() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
                 <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] animate-pulse" />
                 <span style={{ fontSize: '11px', fontWeight: 800, color: '#22d3ee', letterSpacing: '0.2em', fontFamily: 'monospace' }}>
-                  03 // GET IN TOUCH
+                  04 // GET IN TOUCH
                 </span>
               </div>
 
@@ -275,7 +279,7 @@ export default function Contact() {
 
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
                 gap: '1rem',
                 marginBottom: '1rem',
               }}>

@@ -51,7 +51,8 @@ void main() {
     
     float delta = 0.02;
     vec2 gradient = vec2(octaveNoise(noiseUV + vec2(delta, 0.0), 3) - noiseVal, octaveNoise(noiseUV + vec2(0.0, delta), 3) - noiseVal) / delta;
-    vec3 tangent = normalize(cross(normal, vec3(0.0, 1.0, 0.0)));
+    vec3 upVec = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+    vec3 tangent = normalize(cross(normal, upVec));
     vec3 bitangent = normalize(cross(normal, tangent));
     normal = normalize(normal - gradient.x * tangent * (0.04 + (vRandomness.w - 0.5) * 0.2) - gradient.y * bitangent * (0.04 + (vRandomness.w - 0.5) * 0.2));
     

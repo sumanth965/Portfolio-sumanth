@@ -1,29 +1,14 @@
-import { useEffect, useRef } from 'react'
 import { motion as Motion } from 'framer-motion'
 import { sectionFadeUp } from '../utils/motion'
 import profile from '../assets/p2.png';
 
 
 export default function Hero() {
-  const cursorRef = useRef(null)
-
-  /* blinking cursor effect on title */
-  useEffect(() => {
-    const el = cursorRef.current
-    if (!el) return
-    let visible = true
-    const id = setInterval(() => {
-      el.style.opacity = visible ? '0' : '1'
-      visible = !visible
-    }, 600)
-    return () => clearInterval(id)
-  }, [])
-
   return (
     <Motion.section
       id="home"
       {...sectionFadeUp}
-      className="relative min-h-screen flex flex-col overflow-hidden noise"
+      className="relative min-h-screen flex flex-col overflow-hidden"
       style={{
         background: `
           radial-gradient(ellipse 75% 55% at 68% 38%, rgba(59,158,255,0.13) 0%, transparent 62%),
@@ -82,26 +67,16 @@ export default function Hero() {
 
             <Motion.h1
               variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
-              className="font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.08] mb-2"
-              style={{
-                fontFamily: 'var(--font-display)',
-              }}
-            >
-              <span className="text-white">Full Stack</span>
-            </Motion.h1>
-
-            <Motion.h1
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
               className="font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.08] mb-6"
               style={{
                 fontFamily: 'var(--font-display)',
               }}
             >
+              <span className="block text-white mb-2">Full Stack</span>
               <span className="block bg-gradient-to-r from-sky-400 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
                 Developer | MERN
               </span>
               <span className="shimmer-text">Specialist</span>
-
             </Motion.h1>
 
             <Motion.p
@@ -117,7 +92,7 @@ export default function Hero() {
             </Motion.p>
 
             {/* CTAs */}
-            <Motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }} className="mt-8 flex flex-col justify-center lg:justify-start gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href="#projects"
                 className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_14px_40px_rgba(37,99,235,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(37,99,235,0.45)]"
@@ -144,8 +119,8 @@ export default function Hero() {
             className="order-1 lg:order-2 flex-shrink-0 group"
           >
             <div
-              className="relative transition-transform duration-500 group-hover:scale-[1.02]"
-              style={{ width: 'clamp(290px, 34vw, 390px)', margin: '40px' }}
+              className="relative mx-auto my-6 lg:m-10 transition-transform duration-500 group-hover:scale-[1.02]"
+              style={{ width: 'clamp(250px, 34vw, 390px)' }}
             >
 
               {/* ── Outer glow layer ── */}
@@ -166,7 +141,7 @@ export default function Hero() {
                 className="relative overflow-hidden z-[2]"
                 style={{
                   clipPath: 'polygon(25% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 20%)',
-                  height: 'clamp(460px, 34vw, 540px)',
+                  height: 'clamp(360px, 34vw, 540px)',
                   background: 'rgba(255, 255, 255, 0.1)',
                   boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
                   border: '1px solid rgba(255, 255, 255, 0.25)',

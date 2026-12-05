@@ -32,8 +32,9 @@ export function createScaleGeometry(scaleSize = 0.45) {
 export function generateScaleInstances(camera, scaleSize = 0.45) {
     const dist = camera.position.z;
     const viewHeight = 2 * Math.tan((camera.fov * Math.PI) / 360) * dist;
-    // Add extra padding outside viewport so edges aren't visible
-    const w = viewHeight * camera.aspect + 10.0; 
+    // Add extra padding outside viewport and ensure wide-aspect coverage on resize
+    const aspect = Math.max(camera.aspect, 2.0);
+    const w = viewHeight * aspect + 10.0; 
     const h = viewHeight + 10.0;
     
     const cols = Math.ceil(w / (scaleSize * 0.95)); 

@@ -9,17 +9,18 @@ export default function ProceduralScaleFluidBackground() {
     const mountRef = useRef(null);
 
     useEffect(() => {
-        if (!mountRef.current) return;
+        const container = mountRef.current;
+        if (!container) return;
         
         // 1. Core Three.js Setup
         const width = window.innerWidth;
-        const height = window.innerHeight;
+        const height = Math.max(window.innerHeight, 1);
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
         renderer.setSize(width, height);
         const maxDpr = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) ? 1.0 : 1.5;
         const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
         renderer.setPixelRatio(dpr);
-        mountRef.current.appendChild(renderer.domElement);
+        container.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 200);
@@ -45,9 +46,10 @@ export default function ProceduralScaleFluidBackground() {
             u_colorLight: { value: new THREE.Color(0x151515) },
             u_colorHighlight: { value: new THREE.Color(0xaaaaaa) },
             u_fluidTexture: { value: null },
-            u_resolution: { value: new THREE.Vector2(width * dpr, height * dpr) },
+            u_resolution: { value: new THREE.Vector2() },
             u_time: { value: 0 }
         };
+        renderer.getDrawingBufferSize(uniforms.u_resolution.value);
 
         const material = new THREE.ShaderMaterial({ 
             vertexShader: scalesVert, 
@@ -58,7 +60,9 @@ export default function ProceduralScaleFluidBackground() {
 
         const mesh = new THREE.InstancedMesh(geometry, material, instanceCount);
         mesh.frustumCulled = false;
-        for (let i = 0; i < instanceCount; i++) mesh.setMatrixAt(i, new THREE.Matrix4());
+        const identityMatrix = new THREE.Matrix4();
+        for (let i = 0; i < instanceCount; i++) mesh.setMatrixAt(i, identityMatrix);
+        mesh.instanceMatrix.needsUpdate = true;
         scene.add(mesh);
 
         // 4. Mouse & Click Interaction Setup
@@ -80,24 +84,35 @@ export default function ProceduralScaleFluidBackground() {
         const pointerPos = { x: 0, y: 0 };
         const prevPointerPos = { x: 0, y: 0 };
 
-        const onMouseMove = (e) => { 
-            const clientX = e.clientX || (e.touches && e.touches.length > 0 ? e.touches[0].clientX : pointerPos.x);
-            const clientY = e.clientY || (e.touches && e.touches.length > 0 ? e.touches[0].clientY : pointerPos.y);
-            
+        let snapMouseOnNextFrame = false;
+
+        const updatePointer = (e, resetPrev = false) => {
+            const touch = e.touches && e.touches.length > 0 ? e.touches[0] : null;
+            const clientX = e.clientX !== undefined ? e.clientX : (touch ? touch.clientX : pointerPos.x);
+            const clientY = e.clientY !== undefined ? e.clientY : (touch ? touch.clientY : pointerPos.y);
+
             pointerDown = true;
             lastInteractionTime = performance.now();
 
-            if (!pointerInitialized) {
+            if (!pointerInitialized || resetPrev) {
                 prevPointerPos.x = clientX;
                 prevPointerPos.y = clientY;
+                if (!pointerInitialized) {
+                    snapMouseOnNextFrame = true;
+                }
                 pointerInitialized = true;
             }
             pointerPos.x = clientX;
             pointerPos.y = clientY;
-            
-            mouseXY.x = (clientX / window.innerWidth) * 2 - 1; 
-            mouseXY.y = -(clientY / window.innerHeight) * 2 + 1; 
+
+            const vw = Math.max(window.innerWidth, 1);
+            const vh = Math.max(window.innerHeight, 1);
+            mouseXY.x = (clientX / vw) * 2 - 1;
+            mouseXY.y = -(clientY / vh) * 2 + 1;
         };
+
+        const onMouseMove = (e) => updatePointer(e, false);
+        const onTouchStart = (e) => updatePointer(e, true);
 
         const onWindowScroll = () => {
             isScrolling = true;
@@ -109,10 +124,11 @@ export default function ProceduralScaleFluidBackground() {
 
         // Click Shockwave Burst
         const onClick = (e) => {
+            if (e.detail === 0) return;
             const clientX = e.clientX;
             const clientY = e.clientY;
-            const u = clientX / window.innerWidth;
-            const v = 1.0 - (clientY / window.innerHeight);
+            const u = clientX / Math.max(window.innerWidth, 1);
+            const v = 1.0 - (clientY / Math.max(window.innerHeight, 1));
 
             // Fire 6 radial burst splats outward
             for (let i = 0; i < 6; i++) {
@@ -126,7 +142,7 @@ export default function ProceduralScaleFluidBackground() {
 
         window.addEventListener('mousemove', onMouseMove, { passive: true });
         window.addEventListener('touchmove', onMouseMove, { passive: true });
-        window.addEventListener('touchstart', onMouseMove, { passive: true });
+        window.addEventListener('touchstart', onTouchStart, { passive: true });
         window.addEventListener('scroll', onWindowScroll, { passive: true });
         window.addEventListener('click', onClick, { passive: true });
 
@@ -135,12 +151,14 @@ export default function ProceduralScaleFluidBackground() {
         const onResize = () => {
             if (resizeTimeout) clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(() => {
-                camera.aspect = window.innerWidth / window.innerHeight; 
+                const w = Math.max(window.innerWidth, 1);
+                const h = Math.max(window.innerHeight, 1);
+                camera.aspect = w / h; 
                 camera.updateProjectionMatrix();
                 const curDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setSize(w, h);
                 renderer.setPixelRatio(curDpr);
-                uniforms.u_resolution.value.set(window.innerWidth * curDpr, window.innerHeight * curDpr);
+                renderer.getDrawingBufferSize(uniforms.u_resolution.value);
                 fluid.resize();
             }, 100);
         };
@@ -180,8 +198,14 @@ export default function ProceduralScaleFluidBackground() {
 
             // Update 3D Raycast for Scales
             raycaster.setFromCamera(mouseXY, camera);
-            raycaster.ray.intersectPlane(groundPlane, mouseTarget);
-            smoothMouse.lerp(mouseTarget, 0.1);
+            if (raycaster.ray.intersectPlane(groundPlane, mouseTarget)) {
+                if (snapMouseOnNextFrame) {
+                    smoothMouse.copy(mouseTarget);
+                    snapMouseOnNextFrame = false;
+                } else {
+                    smoothMouse.lerp(mouseTarget, 0.1);
+                }
+            }
             uniforms.u_mousePos.value.set(smoothMouse.x, smoothMouse.y);
 
             // Cycle through Neon Green, Electric Purple, and Cyan using REUSABLE color object
@@ -241,7 +265,7 @@ export default function ProceduralScaleFluidBackground() {
         return () => {
             window.removeEventListener('mousemove', onMouseMove); 
             window.removeEventListener('touchmove', onMouseMove); 
-            window.removeEventListener('touchstart', onMouseMove); 
+            window.removeEventListener('touchstart', onTouchStart); 
             window.removeEventListener('scroll', onWindowScroll);
             window.removeEventListener('click', onClick);
             window.removeEventListener('resize', onResize);
@@ -249,10 +273,12 @@ export default function ProceduralScaleFluidBackground() {
             if (scrollTimeout) clearTimeout(scrollTimeout);
             if (resizeTimeout) clearTimeout(resizeTimeout);
             cancelAnimationFrame(frameId); 
+            fluid.dispose();
+            mesh.dispose();
             geometry.dispose(); 
             material.dispose();
             renderer.dispose();
-            if (mountRef.current && renderer.domElement) mountRef.current.removeChild(renderer.domElement);
+            if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
         };
     }, []);
 
