@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { Component, Suspense, lazy, useEffect } from 'react'
 import Lenis from 'lenis'
 import Navbar from './Components/Navbar'
 import Home from './Pages/Home'
@@ -7,7 +7,32 @@ import Skills from './Pages/Skills'
 import Projects from './Pages/Projects'
 import Contact from './Pages/Contact'
 import Footer from './Components/Footer'
-import ProceduralScaleFluidBackground from './Components/ProceduralScaleFluidBackground'
+
+const ProceduralScaleFluidBackground = lazy(() =>
+  import('./Components/ProceduralScaleFluidBackground')
+)
+
+const BackgroundFallback = () => (
+  <div className="fixed inset-0 -z-10 pointer-events-none bg-[#030303]" />
+)
+
+class BackgroundErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <BackgroundFallback />;
+    }
+    return this.props.children;
+  }
+}
 
 export default function App() {
   useEffect(() => {
@@ -56,7 +81,11 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#060d1a]/20 text-slate-100">
-      <ProceduralScaleFluidBackground />
+      <BackgroundErrorBoundary>
+        <Suspense fallback={<BackgroundFallback />}>
+          <ProceduralScaleFluidBackground />
+        </Suspense>
+      </BackgroundErrorBoundary>
       <Navbar />
       <main>
         <Home />

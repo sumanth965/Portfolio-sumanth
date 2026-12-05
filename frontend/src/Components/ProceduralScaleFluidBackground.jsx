@@ -15,11 +15,18 @@ export default function ProceduralScaleFluidBackground() {
         // 1. Core Three.js Setup
         const width = window.innerWidth;
         const height = Math.max(window.innerHeight, 1);
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        } catch {
+            return;
+        }
         renderer.setSize(width, height);
         const maxDpr = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) ? 1.0 : 1.5;
         const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
         renderer.setPixelRatio(dpr);
+        renderer.domElement.style.opacity = '0';
+        renderer.domElement.style.transition = 'opacity 0.65s ease';
         container.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
@@ -183,6 +190,7 @@ export default function ProceduralScaleFluidBackground() {
         };
         document.addEventListener('visibilitychange', handleVisibilityChange);
         
+        let hasRevealedCanvas = false;
         const animate = () => {
             frameId = requestAnimationFrame(animate);
 
@@ -259,6 +267,13 @@ export default function ProceduralScaleFluidBackground() {
             // Render scales
             renderer.setRenderTarget(null);
             renderer.render(scene, camera);
+
+            if (!hasRevealedCanvas) {
+                hasRevealedCanvas = true;
+                requestAnimationFrame(() => {
+                    renderer.domElement.style.opacity = '1';
+                });
+            }
         };
         animate();
 
