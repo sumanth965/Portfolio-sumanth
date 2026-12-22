@@ -53,7 +53,7 @@ export default function Hero() {
             <Motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="inline-flex items-center gap-2 glass-nav rounded-full px-4 py-1.5 mb-5">
               <span className="w-2 h-2 rounded-full bg-[#22c55e] shadow-[0_0_8px_#22c55e] animate-pulse" />
               <span className="text-xs font-semibold text-[#94a3b8] tracking-wider uppercase">
-                Available for work
+                Open to SDE &amp; Internship Roles
               </span>
             </Motion.div>
 
@@ -72,23 +72,26 @@ export default function Hero() {
                 fontFamily: 'var(--font-display)',
               }}
             >
-              <span className="block text-white mb-2">Full Stack</span>
-              <span className="block bg-gradient-to-r from-sky-400 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
-                Developer | MERN
+              <span className="block text-white mb-2">Software</span>
+              <span className="block">
+                <span className="bg-gradient-to-r from-sky-400 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
+                  Developer
+                </span>
+                <span className="text-white"> |</span>
               </span>
-              <span className="shimmer-text">Specialist</span>
+              <span className="shimmer-text">MCA Student</span>
             </Motion.h1>
 
             <Motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } }}
               className="text-[#94a3b8] text-sm sm:text-base leading-relaxed mb-8 max-w-md mx-auto lg:mx-0"
             >
-              I have a passion for building scalable web applications using{' '}
-              <span className="text-[#3b9eff] font-medium">MongoDB</span>,{' '}
-              <span className="text-[#a855f7] font-medium">Express.js</span>,{' '}
-              <span className="text-[#06b6d4] font-medium">React.js</span>, and{' '}
-              <span className="text-[#22c55e] font-medium">Node.js</span> — crafting
-              robust, elegant solutions from front to back.
+              MCA student at NMAMIT, Nitte focused on building reliable software,
+              scalable web applications, and solving algorithmic problems. Experienced in{' '}
+              <span className="text-[#3b9eff] font-medium">Java</span>,{' '}
+              <span className="text-[#a855f7] font-medium">C</span>, and{' '}
+              <span className="text-[#06b6d4] font-medium">modern web technologies</span>—ready
+              to adapt and learn across the stack.
             </Motion.p>
 
             {/* CTAs */}

@@ -5,16 +5,16 @@ import { sectionFadeUp, staggerContainer, staggerItem } from '../utils/motion'
 /* ─────────────────── REAL PROJECT DATA + MOCKUPS ─────────────────── */
 const projects = [
   {
-    name: 'Semaphore 2026',
-    desc: 'Official frontend web experience for Semaphore 2026, the National-Level IT & Cultural Fest organized by the MCA Department at NMAMIT, Nitte.',
-    link: 'https://github.com/sumanth965/SEMAPHORE_FRONTEND_2026',
-    demo: 'https://www.semaphore2k26.in/',
-    category: 'Frontend',
-    accent: '#22d3ee',
-    accentB: '#0284c7',
-    emoji: '🚀',
-    img: 'https://images.unsplash.com/photo-1672872476232-da16b45c9001?auto=format&fit=crop&w=600&q=80',
-    tags: ['Frontend', '3D Web', 'Animations', 'Event Platform'],
+    name: 'AI Hand Rehabilitation System',
+    desc: 'AI-powered hand rehabilitation system using computer vision to track hand movements, evaluate exercises, provide feedback, and monitor rehabilitation progress.',
+    link: 'https://github.com/sumanth965/AI-Hand-Rehabilitation-System',
+    demo: '',
+    category: 'AI / Computer Vision',
+    accent: '#14b8a6',
+    accentB: '#0f766e',
+    emoji: '🖐️',
+    img: 'https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=600&q=80',
+    tags: ['Python', 'MediaPipe', 'OpenCV', 'Computer Vision'],
   },
 
   {
@@ -28,6 +28,58 @@ const projects = [
     emoji: '🎵',
     img: 'https://images.unsplash.com/photo-1612858250233-0f4e4a6081d3?auto=format&fit=crop&w=600&q=80',
     tags: ['Music Player', 'Audio Playback', 'Web App', 'UI/UX'],
+  },
+
+  {
+    name: 'Smart Student Productivity System',
+    desc: 'Student productivity platform for managing tasks, deadlines, schedules, and academic activities through a full-stack web application.',
+    link: 'https://github.com/sumanth965/smart-student-productivity-system',
+    demo: 'https://smart-student-productivity-system.onrender.com/',
+    category: 'Full Stack',
+    accent: '#22c55e',
+    accentB: '#15803d',
+    emoji: '🎯',
+    img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=600&q=80',
+    tags: ['React', 'Node.js', 'MongoDB', 'Task Management'],
+  },
+
+  {
+    name: 'Employee Leave Management System',
+    desc: 'Role-based employee leave management application with leave requests, approval workflows, session handling, pagination, and MySQL database integration.',
+    link: 'https://github.com/sumanth965/Employee-Leave-Management-System',
+    demo: 'https://elms-management.onrender.com/',
+    category: 'Full Stack',
+    accent: '#0ea5e9',
+    accentB: '#0369a1',
+    emoji: '🏢',
+    img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80',
+    tags: ['Java', 'Servlets/JSP', 'MySQL', 'MVC'],
+  },
+
+  {
+    name: 'Lyrics Teleprompter',
+    desc: 'Web-based lyrics teleprompter application designed for displaying and controlling lyrics with a responsive modern interface.',
+    link: 'https://github.com/sumanth965/Lyrics-Teleprompter-App',
+    demo: 'https://lyrics-teleprompter.onrender.com/',
+    category: 'Frontend',
+    accent: '#ec4899',
+    accentB: '#9d174d',
+    emoji: '🎤',
+    img: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=600&q=80',
+    tags: ['Next.js', 'React', 'Tailwind CSS', 'Web App'],
+  },
+
+  {
+    name: 'Semaphore 2026',
+    desc: 'Official frontend web experience for Semaphore 2026, the National-Level IT & Cultural Fest organized by the MCA Department at NMAMIT, Nitte.',
+    link: 'https://github.com/sumanth965/SEMAPHORE_FRONTEND_2026',
+    demo: 'https://www.semaphore2k26.in/',
+    category: 'Frontend',
+    accent: '#22d3ee',
+    accentB: '#0284c7',
+    emoji: '🚀',
+    img: 'https://images.unsplash.com/photo-1672872476232-da16b45c9001?auto=format&fit=crop&w=600&q=80',
+    tags: ['Frontend', '3D Web', 'Animations', 'Event Platform'],
   },
 
   {
@@ -57,19 +109,6 @@ const projects = [
   },
 
   {
-    name: 'AI Hand Rehabilitation System',
-    desc: 'AI-powered hand rehabilitation system using computer vision to track hand movements, evaluate exercises, provide feedback, and monitor rehabilitation progress.',
-    link: 'https://github.com/sumanth965/AI-Hand-Rehabilitation-System',
-    demo: '',
-    category: 'AI / Computer Vision',
-    accent: '#14b8a6',
-    accentB: '#0f766e',
-    emoji: '🖐️',
-    img: 'https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=600&q=80',
-    tags: ['Python', 'MediaPipe', 'OpenCV', 'Computer Vision'],
-  },
-
-  {
     name: 'Online Art Auction',
     desc: 'Full-stack art auction platform for managing artworks, artists, buyers, bids, and auction workflows with a React frontend and Node.js backend.',
     link: 'https://github.com/sumanth965/Online-Art-Auction',
@@ -80,32 +119,6 @@ const projects = [
     emoji: '🎨',
     img: 'https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?auto=format&fit=crop&w=600&q=80',
     tags: ['MERN', 'MongoDB', 'Auction System', 'React'],
-  },
-
-  {
-    name: 'Smart Student Productivity System',
-    desc: 'Student productivity platform for managing tasks, deadlines, schedules, and academic activities through a full-stack web application.',
-    link: 'https://github.com/sumanth965/smart-student-productivity-system',
-    demo: 'https://smart-student-productivity-system.onrender.com/',
-    category: 'Full Stack',
-    accent: '#22c55e',
-    accentB: '#15803d',
-    emoji: '🎯',
-    img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=600&q=80',
-    tags: ['React', 'Node.js', 'MongoDB', 'Task Management'],
-  },
-
-  {
-    name: 'Employee Leave Management System',
-    desc: 'Role-based employee leave management application with leave requests, approval workflows, session handling, pagination, and MySQL database integration.',
-    link: 'https://github.com/sumanth965/Employee-Leave-Management-System',
-    demo: 'https://elms-management.onrender.com/',
-    category: 'Full Stack',
-    accent: '#0ea5e9',
-    accentB: '#0369a1',
-    emoji: '🏢',
-    img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80',
-    tags: ['Java', 'Servlets/JSP', 'MySQL', 'MVC'],
   },
 
   {
@@ -158,19 +171,6 @@ const projects = [
     emoji: '💰',
     img: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=80',
     tags: ['Java', 'Spring Boot', 'MySQL', 'REST API'],
-  },
-
-  {
-    name: 'Lyrics Teleprompter',
-    desc: 'Web-based lyrics teleprompter application designed for displaying and controlling lyrics with a responsive modern interface.',
-    link: 'https://github.com/sumanth965/Lyrics-Teleprompter-App',
-    demo: 'https://lyrics-teleprompter.onrender.com/',
-    category: 'Frontend',
-    accent: '#ec4899',
-    accentB: '#9d174d',
-    emoji: '🎤',
-    img: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=600&q=80',
-    tags: ['Next.js', 'React', 'Tailwind CSS', 'Web App'],
   },
 
   {
